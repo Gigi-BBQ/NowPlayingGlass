@@ -1,77 +1,92 @@
 # NowPlayingGlass
 
-A small macOS widget with a blurred, translucent background that shows the current track of **Music** or **Spotify** in a corner of the main screen, with previous / play-pause / next controls.
+A small floating widget for your Mac that shows what is playing in **Music** or **Spotify**, with previous / play-pause / next buttons. It sits in a corner of your screen, has a blurred glass-like background, and slides away when nothing is playing.
 
-- Menu bar app only (no Dock icon): the menu lets you show / hide the widget, open the settings and quit.
-- Settings live in a dedicated page, apply to the widget live and are saved.
+**You need:** a Mac running macOS 14 (Sonoma) or later, and Music or Spotify.
 
-## Requirements
+## Install
 
-- macOS 14 (Sonoma) or later to run
-- Xcode 26 / Swift 6.2 to build (the command line tools are enough)
+NowPlayingGlass is built on your own Mac with a few commands.
 
-## Build and run
+### 1. Open the Terminal
+
+Press `⌘ Space`, type **Terminal**, press `Enter`.
+
+### 2. Install Apple's developer tools (once)
+
+Paste this and press `Enter`:
 
 ```bash
-chmod +x make-app.sh
-./make-app.sh --run        # builds build/NowPlayingGlass.app and launches it
-./make-app.sh --install    # also copies the app to ~/Applications
+xcode-select --install
 ```
 
-For a quick test without a bundle: `swift run` (launch at login and the permission prompt text are not available then).
+A window opens: click **Install**, accept, and wait until it says the installation is finished.
 
-## Settings
+Then check that it worked:
 
-Open them with **Settings…** in the menu bar menu, or with `⌘ ,` while the widget has focus. Every change applies immediately and is saved (UserDefaults). "Reset Settings" restores the defaults.
+```bash
+swift --version
+```
 
-| Category | Setting | Choices |
-|---|---|---|
-| Window | Screen corner | top left, top right, bottom left, bottom right |
-| | Size | small (120), medium (160), large (200) |
-| | Keep above other windows | on / off |
-| Background | Blur | slider 0 to 64 (blur radius in points) |
-| | Tint | color picker |
-| | Tint opacity | slider 0 to 100 |
-| | Highlight | slider 0 to 100 |
-| | Appearance | system, light, dark |
-| Text & Animations | Text weight | light, medium, bold |
-| | Button bounce | on / off |
-| | Slide speed | fast, normal, slow |
-| Behavior | Delay before hiding the widget with no media | 0 to 30 s |
-| | Launch at login | on / off (only from the `.app`) |
+It must print **Swift version 6.0** or higher. If you get "command not found", or an older version, update macOS in *System Settings > General > Software Update* and run the install command again.
 
-The text weight applies to the title; "artist – album" and the button icons are always one step below (light: regular / light, medium: semibold / medium, bold: bold / semibold).
+### 3. Download the app
 
-The corner can also be changed from the keyboard (see below), and the choice is then saved.
+On this page on GitHub, click the green **Code** button, then **Download ZIP**. Open your Downloads folder and double-click the ZIP file to unzip it.
 
-### Fixed parameters, in code
+### 4. Build and install
 
-Finer parameters stay in `Sources/NowPlayingGlass/GlassConfig.swift`, "Fixed" section: global shortcut key combination, margin from the edges, corner radius, border, inner padding, proportions of the artwork, fonts and buttons, artwork dimming on hover, scrolling speed of "artist – album", bounce duration.
+In the Terminal, type `cd` followed by **one space**. Then **drag the unzipped folder** from Finder into the Terminal window: its path appears. Now press `Enter`.
 
-## Keyboard shortcuts
+Paste this and press `Enter`:
 
-While the widget has focus (one click on it is enough):
+```bash
+bash make-app.sh --install
+```
+
+Wait one or two minutes, until you see `✓ installed to ~/Applications/NowPlayingGlass.app`.
+
+### 5. Open it
+
+```bash
+open ~/Applications/NowPlayingGlass.app
+```
+
+A **♪** icon appears in the menu bar at the top of the screen. The app has no Dock icon and no window: it lives there. It will also start by itself when you log in (you can turn that off in the settings).
+
+### If macOS blocks the app
+
+An app you built yourself normally opens without a warning. If macOS says it "cannot be opened" or "cannot verify" the app:
+
+1. Open the Apple menu **>** **System Settings**, then click **Privacy & Security** in the sidebar.
+2. Scroll down to the **Security** section.
+3. Click **Open Anyway** next to the message about NowPlayingGlass. (The button only shows for about an hour after you tried to open the app, so try to open it again first if it is missing.)
+4. Enter your Mac password, then click **OK**.
+
+### Allow it to control Music and Spotify
+
+The first time the app talks to Music or Spotify, macOS asks for permission to control it. Click **OK**: it is needed for the buttons and the album art. If you clicked "Don't Allow" by mistake, turn it back on in *System Settings > Privacy & Security > Automation*.
+
+## Use it
+
+Play something in Music or Spotify: the widget slides in. It stays while the music is paused, and slides away a few seconds after you stop.
+
+- **Buttons:** previous, play / pause, next.
+- **Click the album art:** opens Music or Spotify.
+- **Click the ♪ in the menu bar:** show / hide the widget, **Settings…**, or Quit.
+- **Settings:** corner of the screen, size, blur, tint, text weight, and more. Changes apply instantly.
+
+Keyboard shortcuts (click the widget once first, except for the last one):
 
 | Shortcut | Action |
 |---|---|
 | `⌘ ←` / `⌘ →` | previous / next |
 | `Space` | play / pause |
-| `⌘ ⇧ ↑` `↓` `←` `→` | move the widget to the neighboring corner (north, south, west, east) |
-| `⌘ H` | hide the widget (it slides off screen) |
+| `⌘ ⇧` + arrow | move the widget to another corner |
+| `⌘ H` | hide the widget |
 | `⌘ ,` | open the settings |
+| `⌃ ⌥ ⌘ H` | hide / show the widget, from any app |
 
-Global shortcut, from any app:
+## Credits and license
 
-| Shortcut | Action |
-|---|---|
-| `⌃ ⌥ ⌘ H` | hide / show the widget |
-
-## Artwork
-
-On hover, the artwork darkens slightly and shows an "expand" symbol. A click opens the active player: Music reveals the current track in the library, Spotify is simply brought to the front (it has no command to show the album).
-
-## Permissions
-
-On the first command (or the first state read), macOS asks for **Automation** permission to control Music, then Spotify. If you refused, or to change it: System Settings > Privacy & Security > Automation.
-
-Because the signature is *ad hoc*, macOS may ask for permission again after each rebuild.
+Released under the GNU General Public License, version 2 (GPL v2).
