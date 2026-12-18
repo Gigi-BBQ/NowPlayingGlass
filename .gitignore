@@ -1,2 +1,6 @@
+.build/
 build/
+.vscode/
+dist/
+scripts/
 .DS_Store
